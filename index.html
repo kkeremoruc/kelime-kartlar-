@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kelimeler">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Kelime Kartları</title>
+<style>
+:root{
+  --accent:#5E54F5;--accent2:#A84FF2;--grad:linear-gradient(135deg,#5E54F5,#A84FF2);
+  --success:#2EBA73;--warning:#F99A21;--danger:#EF4A5C;
+  --bg:#F2F2F7;--card:#FFFFFF;--text:#111114;--text2:#6C6C74;--text3:#A1A1AA;
+  --sep:rgba(60,60,67,.16);--fill:rgba(118,118,128,.13);--bar:rgba(249,249,251,.88);
+  --shadow:0 4px 14px rgba(0,0,0,.06);--segon:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#000000;--card:#1C1C1E;--text:#FFFFFF;--text2:#A1A1A8;--text3:#6B6B70;
+    --sep:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(22,22,24,.88);--shadow:none;--segon:#636366}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body.noscroll{overflow:hidden}
+button{font:inherit;color:inherit;border:none;background:none;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none}
+input,textarea,select{font:inherit;font-size:17px;color:var(--text)}
+textarea{resize:vertical}
+svg{flex:none}
+.r{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+.muted{color:var(--text2)}
+.small{font-size:12px;color:var(--text2)}
+.mono{font-variant-numeric:tabular-nums}
+.center{text-align:center}
+#view{padding:calc(env(safe-area-inset-top) + 10px) 16px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.title{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:6px 0 14px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--fill);color:var(--accent);display:grid;place-items:center;flex:none}
+.pill-btn{height:36px;padding:0 14px;border-radius:18px;background:var(--fill);color:var(--accent);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 12px;border-radius:16px;font-weight:700;font-size:17px;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(94,84,245,.3)}
+.btn-secondary{background:rgba(94,84,245,.13);color:var(--accent)}
+.btn-danger{background:rgba(239,74,92,.13);color:var(--danger)}
+.btn[disabled]{opacity:.4;box-shadow:none;pointer-events:none}
+.btn-row{display:flex;gap:12px}
+.search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:9px 12px;color:var(--text2);margin-bottom:12px}
+.search input{border:none;background:none;outline:none;flex:1;min-width:0;padding:0;-webkit-appearance:none;appearance:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:16px;background:var(--card);font-size:14px;font-weight:700;color:var(--text2);box-shadow:var(--shadow);display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--accent);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.section-h{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--text2);margin:18px 6px 8px}
+.section-h .count{color:var(--text3)}
+.list{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left;position:relative}
+.row:active,.set-row:active{background:var(--fill)}
+.row + .row::before{content:"";position:absolute;top:0;left:66px;right:0;height:.5px;background:var(--sep)}
+.avatar{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.row-main{flex:1;min-width:0}
+.row-main>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-title{font-weight:700;font-size:17px}
+.row-sub{color:var(--text2);font-size:15px;margin-top:1px}
+.row-ex{color:var(--text3);font-size:13px;font-style:italic;margin-top:2px}
+.row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.dots{display:flex;gap:3px}
+.dots i{width:8px;height:5px;border-radius:3px;background:var(--fill)}
+.dots i.on{background:var(--success)}
+.dots.light i{background:rgba(255,255,255,.3)}
+.dots.light i.on{background:#fff}
+.learned{font-size:11px;font-weight:800;color:var(--success)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:30px 12px}
+.empty-ic{width:100px;height:100px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(94,84,245,.35)}
+.empty h2{margin:4px 0 0;font-size:24px;font-weight:800}
+.empty p{margin:0}
+.hint-card{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.hint-card .ic{width:36px;height:36px;border-radius:10px;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none}
+.hint-card svg{vertical-align:-2px}
+/* Çalış */
+.hero{background:var(--grad);color:#fff;border-radius:24px;padding:20px;display:flex;align-items:center;gap:18px;box-shadow:0 10px 24px rgba(94,84,245,.35)}
+.hero-text{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;min-width:0}
+.hero-text svg{vertical-align:-3px;margin-right:2px}
+.hero-title{font-size:22px;font-weight:800;margin-bottom:2px}
+.ring{position:relative;flex:none}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring circle{transition:stroke-dashoffset .6s ease}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.label{font-size:14px;font-weight:700;color:var(--text2);margin-bottom:8px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:14px;font-weight:700;transition:background .2s}
+.seg button.on{background:var(--segon);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.opt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.select{-webkit-appearance:none;appearance:none;background:var(--fill);border:none;border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;color:var(--accent);max-width:60%}
+.hint{font-size:13px;color:var(--text2);margin:6px 6px 0;line-height:1.4}
+.quiz-top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+.word-card{color:#fff;border-radius:28px;padding:18px;min-height:250px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.word-top{display:flex;justify-content:space-between;align-items:center;width:100%}
+.word-deck{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:12px;font-size:12px;font-weight:800;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.word-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 0 4px}
+.word{font-size:40px;font-weight:800;line-height:1.1;word-break:break-word}
+.speak-btn{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;color:#fff}
+.answer{width:100%;padding:15px 16px;border-radius:16px;border:2px solid transparent;background:var(--card);outline:none;font-size:20px;font-weight:700;box-shadow:var(--shadow);-webkit-appearance:none;appearance:none}
+.answer:focus{border-color:var(--accent)}
+.feedback{border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.mini-speak{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:rgba(94,84,245,.13);flex:none}
+.slide-in{animation:slideIn .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+.shake{animation:shake .42s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-11px)}40%{transform:translateX(11px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.pop{animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.done{align-items:center;text-align:center;padding-top:16px}
+.goal-card{display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.pair{display:flex;justify-content:space-between;gap:12px;padding:9px 0;text-align:left}
+.pair+.pair{border-top:.5px solid var(--sep)}
+/* İstatistik */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.tile-v{font-size:24px;font-weight:800;margin:10px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:17px;gap:8px}
+.card-h .muted{font-weight:500;font-size:14px}
+.chart{position:relative;display:flex;align-items:flex-end;gap:10px;height:166px;margin-top:12px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;z-index:1}
+.barv{width:100%;border-radius:6px}
+.cnt{font-size:11px;color:var(--text2);height:14px;font-variant-numeric:tabular-nums}
+.dl{font-size:11px;height:16px;color:var(--text2)}
+.dl.today{color:var(--accent);font-weight:800}
+.goal-line{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(94,84,245,.55)}
+.hard{padding:10px 0}
+.hard+.hard{border-top:.5px solid var(--sep)}
+.hard-top{display:flex;gap:8px;align-items:baseline}
+.ell{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar{height:6px;border-radius:3px;background:var(--fill);margin-top:8px;overflow:hidden}
+.hbar i{display:block;height:100%;background:linear-gradient(90deg,#EF4A5C,#F37382);border-radius:3px}
+/* Ayarlar */
+.app-card{display:flex;align-items:center;gap:14px}
+.app-ic{width:56px;height:56px;border-radius:14px;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none}
+.group-label{font-size:13px;color:var(--text2);margin:18px 6px 7px;font-weight:600}
+.stack>div>.group-label:first-child{margin-top:4px}
+.set-row{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:50px;width:100%;text-align:left;position:relative}
+.set-row + .set-row::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--sep)}
+.list.icons .set-row + .set-row::before{left:54px}
+.set-ic{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
+.set-text{flex:1;min-width:0;font-size:17px;line-height:1.3}
+.set-text .small{margin-top:3px;line-height:1.4}
+.set-text .small svg{vertical-align:-2px}
+.switch{position:relative;width:51px;height:31px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:var(--fill);border-radius:16px;transition:.2s}
+.switch span::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.switch input:checked + span{background:var(--success)}
+.switch input:checked + span::after{transform:translateX(20px)}
+.stepper-wrap{display:flex;align-items:center;gap:10px}
+.stepper{display:flex;background:var(--fill);border-radius:8px;overflow:hidden}
+.stepper button{width:44px;height:32px;font-size:20px;font-weight:600}
+.stepper button+button{border-left:.5px solid var(--sep)}
+.stepper button:active{background:var(--sep)}
+/* Sheet */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;max-height:94dvh;border-radius:22px 22px 0 0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(28px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet-h{position:sticky;top:0;background:var(--bg);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 0 10px;z-index:2}
+.sheet-h b{font-size:17px}
+.sheet-h>:first-child{justify-self:start}
+.sheet-h>:last-child{justify-self:end}
+.link{color:var(--accent);font-weight:700;font-size:17px}
+.form{background:var(--card);border-radius:14px;overflow:hidden}
+.form input,.form textarea{width:100%;border:none;background:none;outline:none;padding:13px 14px;display:block;-webkit-appearance:none;appearance:none}
+.form > * + *{border-top:.5px solid var(--sep)}
+.input-row{display:flex;align-items:center;padding-right:8px}
+.input-row input{flex:1;min-width:0}
+.msg{font-size:15px;color:var(--text2);text-align:center;margin:12px 0 0;min-height:20px;font-weight:600}
+/* Sekme çubuğu */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;padding:7px 0 calc(7px + env(safe-area-inset-bottom));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--text3);width:25%}
+.tab.on{color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(28,28,30,.94);color:#fff;padding:11px 18px;border-radius:14px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav class="tabbar">
+  <button class="tab on" data-action="tab" data-tab="cards"><span data-icon="cards"></span>Kartlarım</button>
+  <button class="tab" data-action="tab" data-tab="study"><span data-icon="bolt"></span>Çalış</button>
+  <button class="tab" data-action="tab" data-tab="stats"><span data-icon="chart"></span>İstatistik</button>
+  <button class="tab" data-action="tab" data-tab="settings"><span data-icon="sliders"></span>Ayarlar</button>
+</nav>
+<div id="sheet-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+
+/* ---------- Sabitler ---------- */
+const KEY_DATA = 'kelimeKartlari.data.v1';
+const KEY_SET = 'kelimeKartlari.settings.v1';
+const KEY_HINT = 'kelimeKartlari.hintDismissed';
+const INTERVALS = [0, 1, 3, 7, 14, 30, 90];   // seviye → sonraki tekrar (gün)
+const MAX_LEVEL = INTERVALS.length - 1;
+const LEARNED = 4;
+const DEFAULT_DECK = 'Genel';
+const TR = 'tr-TR';
+const C = { accent: '#5E54F5', accent2: '#A84FF2', success: '#2EBA73', warning: '#F99A21', danger: '#EF4A5C' };
+const DECK_COLORS = ['#0A84FF', '#AF52DE', '#FF2D55', '#FF9500', '#30B0C7', '#5856D6', '#00B8A9', '#FF3B30', '#32ADE6', '#A2845E'];
+const DEFAULT_SETTINGS = { dailyGoal: 20, autoSpeak: false, typoTolerance: true, direction: 'enToTr', mode: 'due', quizDeck: '', lastDeck: DEFAULT_DECK };
+
+const ICONS = {
+  cards: '<rect x="3" y="7" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  xCircle: '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+  play: '<path d="M7 4v16l13-8z" fill="currentColor"/>',
+  refresh: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  flame: '<path d="M12 22c3.9 0 7-2.9 7-7 0-4-2.6-6.3-4-10-2 1.6-3 3.6-3 6-1-.8-2-2-2.2-3.8C7.6 9.3 5 12 5 15c0 4.1 3.1 7 7 7z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  award: '<circle cx="12" cy="9" r="6"/><path d="m9 14.5-2 7.5 5-3 5 3-2-7.5"/>',
+  trend: '<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M5 21h14"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8h7M9 12h5"/>',
+  text: '<path d="M4 18 8 6l4 12M5.5 14h5M15 9.5h3.5a2.5 2.5 0 0 1 0 5H15V6h3a2 2 0 0 1 0 4"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/>',
+  sparkles: '<path d="M12 3l1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8z"/>'
+};
+
+/* ---------- Yardımcılar ---------- */
+const $ = s => document.querySelector(s);
+const val = id => (document.getElementById(id)?.value || '').trim();
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function icon(name, size = 20, sw = 2) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+function uid() {
+  try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function readJSON(k, fallback) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+function writeJSON(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch (e) { toast('Kaydedilemedi — depolama dolu ya da kapalı olabilir'); return false; }
+}
+function int(v) { v = Number(v); return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startOfDay(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function addDays(ms, n) { const d = new Date(ms); d.setDate(d.getDate() + n); return d.getTime(); }
+function dayKey(ms) { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function fmtDate(ms) { return new Intl.DateTimeFormat(TR, { day: 'numeric', month: 'long' }).format(ms); }
+// Her desteye kalıcı bir renk verir: yeni desteler henüz kullanılmayan renklerden alır.
+function deckColor(d) {
+  d = String(d);
+  const map = settings.deckColors || (settings.deckColors = {});
+  if (!(d in map)) {
+    const used = new Set(Object.values(map));
+    let i = DECK_COLORS.findIndex((_, k) => !used.has(k));
+    if (i < 0) { let h = 7; for (const ch of d) h = (h * 31 + ch.codePointAt(0)) >>> 0; i = h % DECK_COLORS.length; }
+    map[d] = i; saveSettings();
+  }
+  return DECK_COLORS[map[d]] || DECK_COLORS[0];
+}
+function firstLetter(s) { const ch = Array.from(String(s).trim())[0]; return ch ? ch.toLocaleUpperCase('en') : '?'; }
+function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function inIframe() { try { return window.self !== window.top; } catch (e) { return true; } }
+function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+/* ---------- Veri ---------- */
+// Swift sürümünün yedeğindeki tarihler 2001'den beri saniye; burada ms'ye çevrilir.
+function toMs(v, fallback) {
+  if (typeof v === 'number' && isFinite(v)) return v < 1e11 ? (v + 978307200) * 1000 : v;
+  if (typeof v === 'string') { const t = Date.parse(v); if (!isNaN(t)) return t; }
+  return fallback;
+}
+function normalizeCard(c) {
+  if (!c || typeof c.english !== 'string' || typeof c.turkish !== 'string') return null;
+  const english = c.english.trim(), turkish = c.turkish.trim();
+  if (!english || !turkish) return null;
+  const now = Date.now(), created = toMs(c.createdAt, now);
+  return {
+    id: typeof c.id === 'string' && c.id ? c.id : uid(),
+    english, turkish,
+    example: typeof c.example === 'string' ? c.example.trim() : '',
+    deck: (typeof c.deck === 'string' && c.deck.trim()) || DEFAULT_DECK,
+    createdAt: created,
+    correctCount: int(c.correctCount), wrongCount: int(c.wrongCount),
+    level: Math.min(MAX_LEVEL, int(c.level)),
+    dueDate: toMs(c.dueDate, created)
+  };
+}
+function normalizeData(raw) {
+  const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.cards) ? raw.cards : []);
+  const src = raw && !Array.isArray(raw) && raw.studyLog && typeof raw.studyLog === 'object' ? raw.studyLog : {};
+  const log = {};
+  for (const k in src) if (/^\d{4}-\d{2}-\d{2}$/.test(k)) log[k] = int(src[k]);
+  return { cards: arr.map(normalizeCard).filter(Boolean), studyLog: log };
+}
+
+let data = normalizeData(readJSON(KEY_DATA, { cards: [], studyLog: {} }));
+let settings = Object.assign({}, DEFAULT_SETTINGS, readJSON(KEY_SET, {}));
+const ui = { tab: 'cards', search: '', deckFilter: '', quiz: null, sheet: null };
+
+function save() { writeJSON(KEY_DATA, data); }
+function saveSettings() { writeJSON(KEY_SET, settings); }
+
+/* ---------- Cevap kontrolü ---------- */
+function normalize(s) {
+  return String(s).toLocaleLowerCase(TR).split(/\s+/).filter(Boolean).join(' ')
+    .replace(/^[\p{P}\p{S}\s]+|[\p{P}\p{S}\s]+$/gu, '');
+}
+const FOLD = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' };
+function fold(s) { return Array.from(normalize(s)).map(ch => FOLD[ch] || ch).join('').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function meanings(s) { return String(s).split(/[,;\/]/).map(x => x.trim()).filter(Boolean); }
+function levenshtein(a, b) {
+  a = Array.from(a); b = Array.from(b);
+  if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i), cur = new Array(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    [prev, cur] = [cur, prev];
+  }
+  return prev[b.length];
+}
+function checkAnswer(input, accepted) {
+  const answer = normalize(input);
+  if (!answer) return { type: 'wrong' };
+  const options = meanings(accepted);
+  if (options.some(o => normalize(o) === answer)) return { type: 'correct' };
+  const fa = fold(input);
+  for (const o of options) {
+    const fo = fold(o);
+    if (fo === fa) return { type: 'almost', expected: o };
+    const n = Array.from(fo).length, tol = n >= 8 ? 2 : (n >= 4 ? 1 : 0);
+    if (tol && levenshtein(fa, fo) <= tol) return { type: 'almost', expected: o };
+  }
+  return { type: 'wrong' };
+}
+
+/* ---------- Kart işlemleri ---------- */
+function decks() { return [...new Set(data.cards.map(c => c.deck))].sort((a, b) => a.localeCompare(b, TR)); }
+function cardsIn(deck) { return deck ? data.cards.filter(c => c.deck === deck) : data.cards; }
+function exists(english, exceptId) { const k = normalize(english); return data.cards.some(c => c.id !== exceptId && normalize(c.english) === k); }
+function cleanDeck(d) { d = String(d || '').trim(); return d || DEFAULT_DECK; }
+function isDue(c) { return c.dueDate <= Date.now(); }
+function newCard(english, turkish, example, deck) {
+  const now = Date.now();
+  return { id: uid(), english, turkish, example: example || '', deck: cleanDeck(deck), createdAt: now, correctCount: 0, wrongCount: 0, level: 0, dueDate: now };
+}
+function recordAnswer(id, ok) {
+  const c = data.cards.find(x => x.id === id);
+  if (c) {
+    if (ok) { c.correctCount++; c.level = Math.min(c.level + 1, MAX_LEVEL); }
+    else { c.wrongCount++; c.level = 0; }
+    c.dueDate = startOfDay(addDays(Date.now(), INTERVALS[c.level]));
+  }
+  const k = dayKey(Date.now());
+  data.studyLog[k] = (data.studyLog[k] || 0) + 1;
+  save();
+}
+function answeredToday() { return data.studyLog[dayKey(Date.now())] || 0; }
+function streak() {
+  let d = Date.now();
+  if (!data.studyLog[dayKey(d)]) d = addDays(d, -1);
+  let n = 0;
+  while (data.studyLog[dayKey(d)]) { n++; d = addDays(d, -1); }
+  return n;
+}
+function parseLine(line) {
+  for (const sep of ['\t', ' = ', '=', ' - ', ' – ', ' — ', ':']) {
+    const i = line.indexOf(sep);
+    if (i > 0) {
+      const e = line.slice(0, i).trim(), t = line.slice(i + sep.length).trim();
+      if (e && t) return [e, t];
+    }
+  }
+  return null;
+}
+
+/* ---------- Seslendirme ---------- */
+let voice = null;
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => v.lang === 'en-US' && /Samantha|Ava|Allison|Google US/i.test(v.name)) ||
+          vs.find(v => v.lang === 'en-US') || vs.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  text = String(text || '').trim();
+  if (!text || !('speechSynthesis' in window)) return;
+  if (!voice) pickVoice();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; if (voice) u.voice = voice; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Küçük görünümler ---------- */
+function dots(level, light) {
+  let h = `<span class="dots${light ? ' light' : ''}" aria-label="Seviye ${level}">`;
+  for (let i = 1; i <= MAX_LEVEL; i++) h += `<i class="${i <= level ? 'on' : ''}"></i>`;
+  return h + '</span>';
+}
+function ring(p, size, stroke, color, track, inner) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, pp = Math.max(0, Math.min(1, p || 0)), half = size / 2;
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true">` +
+    `<circle cx="${half}" cy="${half}" r="${r}" fill="none" style="stroke:${track}" stroke-width="${stroke}"/>` +
+    `<circle cx="${half}" cy="${half}" r="${r}" fill="none" style="stroke:${color};${pp <= 0 ? 'stroke-opacity:0' : ''}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - pp)).toFixed(2)}"/>` +
+    `</svg><div class="ring-in">${inner}</div></div>`;
+}
+function setIcon(name, color) { return `<span class="set-ic" style="background:${color}">${icon(name, 16, 2.4)}</span>`; }
+function deckPicker(id, value) {
+  const ds = decks();
+  return `<div class="group-label">Deste</div><div class="form"><input id="${id}" value="${esc(value)}" placeholder="Deste adı (ör. Okul)" autocapitalize="words" autocomplete="off"></div>` +
+    (ds.length ? `<div class="chips" style="margin-top:10px">${ds.map(d => `<button class="chip ${d === value ? 'on' : ''}" data-action="pick-deck" data-target="${id}" data-deck="${esc(d)}"><span class="dot" style="background:${deckColor(d)}"></span>${esc(d)}</button>`).join('')}</div>` : '');
+}
+const NOAUTO = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+
+/* ---------- Kartlarım ---------- */
+function renderCards() {
+  let h = `<div class="header"><h1 class="title r">Kartlarım</h1><div class="hdr-actions">` +
+    (data.cards.length ? `<button class="pill-btn" data-action="open-bulk">${icon('list', 18, 2.4)}Toplu</button>` : '') +
+    `<button class="icon-btn" data-action="open-add" aria-label="Kart ekle">${icon('plus', 22, 2.6)}</button></div></div>`;
+  if (!isStandalone() && !readJSON(KEY_HINT, false)) {
+    h += `<div class="card hint-card"><span class="ic">${icon('phone', 18, 2.2)}</span><div style="flex:1;font-size:15px;line-height:1.4"><b>Uygulama gibi kullan:</b> Safari'de Paylaş ${icon('share', 15)} → <b>Ana Ekrana Ekle</b>. Tam ekran ve internetsiz çalışır.</div><button class="mini-speak" style="background:var(--fill);color:var(--text2)" data-action="dismiss-hint" aria-label="Kapat">${icon('x', 16, 2.5)}</button></div>`;
+  }
+  if (!data.cards.length) {
+    return h + `<div class="empty"><div class="empty-ic">${icon('cards', 44, 2)}</div><h2 class="r">Kelime koleksiyonunu oluştur</h2><p class="muted">Öğrenmek istediğin İngilizce kelimeleri ve Türkçe karşılıklarını ekle.</p>` +
+      `<div class="stack" style="width:100%;margin-top:8px;gap:10px"><button class="btn btn-primary" data-action="open-add">${icon('plus', 18, 2.6)}Kart ekle</button><button class="btn btn-secondary" data-action="open-bulk">${icon('list', 18, 2.4)}Listeden toplu ekle</button></div></div>`;
+  }
+  const ds = decks();
+  if (ui.deckFilter && !ds.includes(ui.deckFilter)) ui.deckFilter = '';
+  h += `<label class="search">${icon('search', 18)}<input id="search" type="search" placeholder="Kartlarda ara" value="${esc(ui.search)}" ${NOAUTO}></label>`;
+  if (ds.length > 1) {
+    const chip = (v, label) => `<button class="chip ${ui.deckFilter === v ? 'on' : ''}" data-action="deck-filter" data-deck="${esc(v)}">${v ? `<span class="dot" style="background:${ui.deckFilter === v ? '#fff' : deckColor(v)}"></span>` : ''}${esc(label)}</button>`;
+    h += `<div class="chips">${chip('', 'Tümü')}${ds.map(d => chip(d, d)).join('')}</div>`;
+  }
+  return h + `<div id="card-list">${renderCardList()}</div>`;
+}
+function renderCardList() {
+  let list = data.cards.slice().reverse();
+  if (ui.deckFilter) list = list.filter(c => c.deck === ui.deckFilter);
+  const q = ui.search.trim().toLocaleLowerCase(TR);
+  if (q) list = list.filter(c => c.english.toLocaleLowerCase(TR).includes(q) || c.turkish.toLocaleLowerCase(TR).includes(q));
+  if (!list.length) return `<p class="muted center" style="margin-top:30px">Eşleşen kart yok.</p>`;
+  const groups = new Map();
+  for (const c of list) { if (!groups.has(c.deck)) groups.set(c.deck, []); groups.get(c.deck).push(c); }
+  return [...groups.keys()].sort((a, b) => a.localeCompare(b, TR)).map(d =>
+    `<div class="section-h"><span class="dot" style="background:${deckColor(d)}"></span>${esc(d)}<span class="count">${groups.get(d).length}</span></div>` +
+    `<div class="list">${groups.get(d).map(cardRow).join('')}</div>`).join('');
+}
+function cardRow(c) {
+  const col = deckColor(c.deck);
+  const side = c.level >= LEARNED ? `<span class="learned">Öğrenildi</span>` :
+    (c.correctCount + c.wrongCount > 0 ? `<span class="small mono">✓${c.correctCount}&nbsp;&nbsp;✗${c.wrongCount}</span>` : '');
+  return `<button class="row" data-action="open-edit" data-id="${esc(c.id)}">` +
+    `<span class="avatar r" style="color:${col};background:${col}22">${esc(firstLetter(c.english))}</span>` +
+    `<span class="row-main"><span class="row-title r">${esc(c.english)}</span><span class="row-sub">${esc(c.turkish)}</span>${c.example ? `<span class="row-ex">${esc(c.example)}</span>` : ''}</span>` +
+    `<span class="row-side">${dots(c.level)}${side}</span></button>`;
+}
+
+/* ---------- Çalış ---------- */
+function selectedDeck() { return settings.quizDeck && decks().includes(settings.quizDeck) ? settings.quizDeck : ''; }
+function pool() { const cs = cardsIn(selectedDeck() || null); return settings.mode === 'due' ? cs.filter(isDue) : cs; }
+function greeting() {
+  if (answeredToday() >= settings.dailyGoal) return 'Hedef tamam! 🎉';
+  const h = new Date().getHours();
+  return h >= 5 && h < 12 ? 'Günaydın ☀️' : h >= 12 && h < 18 ? 'İyi çalışmalar' : 'İyi akşamlar 🌙';
+}
+function segBtn(key, v, label) { return `<button class="${settings[key] === v ? 'on' : ''}" data-action="set" data-key="${key}" data-v="${v}">${label}</button>`; }
+function resultColor(type) { return type === 'correct' ? C.success : type === 'almost' ? C.warning : C.danger; }
+
+function renderStudy() {
+  if (!data.cards.length) {
+    return `<h1 class="title r">Çalış</h1><div class="empty"><div class="empty-ic">${icon('bolt', 44, 2)}</div><p class="muted">Çalışmak için önce “Kartlarım” sekmesinden kart ekle.</p><button class="btn btn-primary" data-action="tab" data-tab="cards">Kartlarıma git</button></div>`;
+  }
+  const q = ui.quiz;
+  if (!q) return renderStart();
+  if (q.index < q.queue.length) return renderQuestion();
+  return renderDone();
+}
+function renderStart() {
+  const goal = settings.dailyGoal, today = answeredToday(), due = data.cards.filter(isDue).length;
+  const ds = decks(), deck = selectedDeck(), p = pool();
+  let h = `<h1 class="title r">Çalış</h1><div class="stack">`;
+  h += `<div class="hero">${ring(today / goal, 96, 10, '#fff', 'rgba(255,255,255,.25)', `<b class="r mono" style="font-size:28px">${today}</b><span style="font-size:12px;opacity:.85;font-weight:600">/ ${goal}</span>`)}` +
+    `<div class="hero-text"><div class="r hero-title">${esc(greeting())}</div><div>${icon('flame', 16, 2.2)} ${streak()} günlük seri</div><div>${icon('clock', 16, 2.2)} ${due} kart tekrar bekliyor</div></div></div>`;
+  h += `<div class="card"><div class="label">Yön</div><div class="seg">${segBtn('direction', 'enToTr', 'EN → TR')}${segBtn('direction', 'trToEn', 'TR → EN')}</div>` +
+    `<div class="label" style="margin-top:14px">Kartlar</div><div class="seg">${segBtn('mode', 'due', 'Tekrarı gelenler')}${segBtn('mode', 'all', 'Tüm kartlar')}</div>`;
+  if (ds.length > 1) {
+    h += `<div class="opt-row"><div class="label" style="margin:0">Deste</div><select class="select" data-setting="quizDeck"><option value="">Tüm desteler</option>${ds.map(d => `<option value="${esc(d)}" ${d === deck ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>`;
+  }
+  if (settings.mode === 'due') h += `<p class="hint" style="margin:12px 0 0">Bildiğin kartlar gittikçe daha seyrek, zorlandıkların daha sık sorulur.</p>`;
+  h += `</div>`;
+  if (p.length) {
+    h += `<button class="btn btn-primary" data-action="start">${icon('play', 18)} ${p.length} kartla başla</button>`;
+  } else {
+    const next = Math.min(...cardsIn(deck || null).map(c => c.dueDate));
+    h += `<div class="card center"><div style="color:var(--success)">${icon('award', 44, 1.8)}</div><div class="r" style="font-weight:800;font-size:18px;margin-top:6px">Şu an tekrarı gelen kart yok</div>` +
+      (isFinite(next) ? `<div class="muted" style="margin-top:4px">Sonraki tekrar: ${fmtDate(next)}</div>` : '') +
+      `</div><button class="btn btn-secondary" data-action="start" data-all="1">Yine de tüm kartlarla çalış</button>`;
+  }
+  return h + `</div>`;
+}
+function renderQuestion() {
+  const q = ui.quiz, card = q.queue[q.index], dir = q.direction, r = q.result;
+  const prompt = dir === 'enToTr' ? card.english : card.turkish;
+  const expected = dir === 'enToTr' ? card.turkish : card.english;
+  const col = r ? resultColor(r.type) : null;
+  const bg = col ? `linear-gradient(135deg,${col},${col}c4)` : 'var(--grad)';
+  const cls = (q.anim ? ' slide-in' : '') + (q.shake ? ' shake' : '');
+  q.anim = false; q.shake = false;
+
+  let h = `<div class="quiz-top"><button class="icon-btn" data-action="quiz-exit" aria-label="Bitir">${icon('x', 20, 2.6)}</button>` +
+    `<div class="bar"><i style="width:${(q.index / q.queue.length * 100).toFixed(1)}%"></i></div><span class="small mono" style="font-weight:800;font-size:14px">${q.index + 1}/${q.queue.length}</span></div>`;
+  h += `<div class="stack"><div class="word-card${cls}" style="background:${bg};box-shadow:0 12px 26px ${col || C.accent}55">` +
+    `<div class="word-top"><span class="word-deck">${esc(card.deck)}</span>${dots(card.level, true)}</div>` +
+    `<div class="word-mid"><div style="opacity:.85;font-weight:700;font-size:15px">${dir === 'enToTr' ? 'Türkçesi ne?' : 'İngilizcesi ne?'}</div>` +
+    `<div class="word r">${esc(prompt)}</div>` +
+    (dir === 'enToTr' ? `<button class="speak-btn" data-action="speak" data-text="${esc(card.english)}" aria-label="Dinle">${icon('speaker', 22, 2.2)}</button>` : '') +
+    `</div></div>`;
+  h += `<input id="answer" class="answer r" type="text" placeholder="${dir === 'enToTr' ? 'Türkçesini yaz…' : 'İngilizcesini yaz…'}" value="${esc(q.answer)}" ${NOAUTO} enterkeyhint="done"${r ? ` readonly style="border-color:${col}"` : ''}>`;
+  if (r) h += feedback(r, expected, card, dir);
+  if (!r) {
+    h += `<div class="btn-row"><button class="btn btn-secondary" data-action="dont-know">Bilmiyorum</button><button class="btn btn-primary" id="check-btn" data-action="check"${q.answer.trim() ? '' : ' disabled'}>Kontrol et</button></div>`;
+  } else {
+    h += `<button class="btn btn-primary pop" data-action="next">${q.index + 1 < q.queue.length ? 'Sonraki' : 'Sonucu gör'} ${icon('arrowRight', 18, 2.6)}</button>`;
+  }
+  return h + `</div>`;
+}
+function feedback(r, expected, card, dir) {
+  const col = resultColor(r.type);
+  const [ic, title, detail] =
+    r.type === 'correct' ? ['checkCircle', 'Doğru!', meanings(expected).length > 1 ? `Tüm anlamlar: ${expected}` : ''] :
+    r.type === 'almost' ? ['checkCircle', 'Doğru sayıldı', `Doğru yazımı: ${r.expected}`] :
+    ['xCircle', 'Yanlış', `Doğru cevap: ${expected}`];
+  return `<div class="feedback pop" style="background:${col}1f"><span style="color:${col}">${icon(ic, 26, 2.2)}</span>` +
+    `<div style="flex:1;min-width:0"><div class="r" style="font-weight:800;color:${col};font-size:18px">${title}</div>` +
+    (detail ? `<div style="font-weight:700;margin-top:3px">${esc(detail)}</div>` : '') +
+    (card.example ? `<div class="muted" style="font-style:italic;margin-top:6px">“${esc(card.example)}”</div>` : '') + `</div>` +
+    (dir === 'trToEn' ? `<button class="mini-speak" style="color:${col};background:${col}26" data-action="speak" data-text="${esc(card.english)}" aria-label="Dinle">${icon('speaker', 18, 2.2)}</button>` : '') +
+    `</div>`;
+}
+function renderDone() {
+  const q = ui.quiz, n = q.queue.length, ratio = n ? q.correct / n : 0, pct = Math.round(ratio * 100);
+  const col = ratio >= 0.7 ? C.success : ratio >= 0.5 ? C.warning : C.danger;
+  const title = ratio >= 0.9 ? 'Mükemmel! 🏆' : ratio >= 0.7 ? 'Çok iyi! 💪' : ratio >= 0.5 ? 'Fena değil 👍' : 'Pratik zamanı 📚';
+  const today = answeredToday(), goal = settings.dailyGoal;
+  let h = `<div class="stack done pop">${ring(ratio, 180, 16, col, 'var(--fill)', `<b class="r" style="font-size:44px">%${pct}</b><span class="muted" style="font-size:14px;margin-top:4px">${q.correct}/${n} doğru</span>`)}` +
+    `<div class="r" style="font-size:28px;font-weight:800">${title}</div>`;
+  h += `<div class="card goal-card">${ring(today / goal, 46, 6, 'var(--accent)', 'var(--fill)', `<span style="color:var(--accent)">${icon(today >= goal ? 'check' : 'target', 16, 2.6)}</span>`)}` +
+    `<div><div style="font-weight:800">${today >= goal ? 'Günlük hedef tamamlandı' : 'Günlük hedef'}</div><div class="muted" style="font-size:15px">${today} / ${goal} kart · ${streak()} günlük seri 🔥</div></div></div>`;
+  if (q.wrong.length) {
+    h += `<div class="card" style="width:100%;text-align:left"><div class="r" style="font-weight:800;margin-bottom:4px">Tekrar etmen gerekenler</div>` +
+      q.wrong.map(c => `<div class="pair"><b>${esc(c.english)}</b><span class="muted">${esc(c.turkish)}</span></div>`).join('') + `</div>` +
+      `<button class="btn btn-primary" data-action="retry-wrong">${icon('refresh', 18, 2.6)} Yanlışları tekrar et (${q.wrong.length})</button>`;
+  }
+  return h + `<button class="btn btn-secondary" data-action="quiz-exit">Ana ekrana dön</button></div>`;
+}
+
+function startQuiz(cards) {
+  if (!cards.length) return;
+  ui.quiz = { queue: shuffle(cards.map(c => ({ ...c }))), index: 0, answer: '', result: null, correct: 0, wrong: [], direction: settings.direction, anim: true, shake: false };
+  render(); window.scrollTo(0, 0);
+  const a = $('#answer'); if (a) a.focus({ preventScroll: true });
+  speakPrompt();
+}
+function speakPrompt() {
+  const q = ui.quiz;
+  if (settings.autoSpeak && q && q.direction === 'enToTr' && q.index < q.queue.length) speak(q.queue[q.index].english);
+}
+function check(dontKnow) {
+  const q = ui.quiz; if (!q || q.result || q.index >= q.queue.length) return;
+  const card = q.queue[q.index];
+  if (dontKnow) q.answer = '';
+  const expected = q.direction === 'enToTr' ? card.turkish : card.english;
+  let r = checkAnswer(q.answer, expected);
+  if (r.type === 'almost' && !settings.typoTolerance) r = { type: 'wrong' };
+  q.result = r;
+  const ok = r.type !== 'wrong';
+  if (ok) q.correct++; else { q.wrong.push(card); q.shake = true; }
+  recordAnswer(card.id, ok);
+  if (navigator.vibrate) { try { navigator.vibrate(ok ? 15 : [30, 40, 30]); } catch (e) {} }
+  render();
+  if (settings.autoSpeak && q.direction === 'trToEn') speak(card.english);
+  const fb = $('.feedback'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function next() {
+  const q = ui.quiz; if (!q || !q.result) return;
+  q.index++; q.answer = ''; q.result = null; q.anim = true;
+  render(); window.scrollTo(0, 0);
+  if (q.index < q.queue.length) {
+    const a = $('#answer'); if (a) a.focus({ preventScroll: true });
+    speakPrompt();
+  }
+}
+
+/* ---------- İstatistik ---------- */
+function tile(ic, value, label, color) {
+  return `<div class="card"><span class="tile-ic" style="background:linear-gradient(135deg,${color},${color}c4)">${icon(ic, 18, 2.3)}</span><div class="tile-v r mono">${esc(value)}</div><div class="small" style="font-size:13px">${label}</div></div>`;
+}
+function renderStats() {
+  const goal = settings.dailyGoal, today = answeredToday();
+  const total = data.cards.reduce((a, c) => a + c.correctCount + c.wrongCount, 0);
+  const correct = data.cards.reduce((a, c) => a + c.correctCount, 0);
+  const acc = total ? `%${Math.round(correct / total * 100)}` : '—';
+  const learned = data.cards.filter(c => c.level >= LEARNED).length;
+  let h = `<h1 class="title r">İstatistik</h1><div class="stack"><div class="tiles">` +
+    tile('flame', `${streak()} gün`, 'Seri', '#FF9500') + tile('target', `${today}/${goal}`, 'Bugün', C.accent) +
+    tile('award', `${learned}/${data.cards.length}`, 'Öğrenilen kart', C.success) + tile('trend', acc, 'Başarı oranı', C.accent2) + `</div>`;
+
+  const days = [];
+  const wd = new Intl.DateTimeFormat(TR, { weekday: 'short' });
+  for (let i = 6; i >= 0; i--) { const t = addDays(Date.now(), -i); days.push({ label: wd.format(t), count: data.studyLog[dayKey(t)] || 0, today: i === 0 }); }
+  const H = 120, max = Math.max(goal, 1, ...days.map(d => d.count));
+  h += `<div class="card"><div class="card-h"><span class="r">Son 7 gün</span><span class="muted">Toplam ${days.reduce((a, d) => a + d.count, 0)}</span></div>` +
+    `<div class="chart"><div class="goal-line" style="bottom:${(goal / max * H + 20).toFixed(1)}px"></div>` +
+    days.map(d => `<div class="col"><span class="cnt">${d.count || ''}</span><div class="barv" style="height:${Math.max(6, d.count / max * H).toFixed(1)}px;background:${d.count >= goal ? 'linear-gradient(180deg,#2EBA73,#2EBA73c4)' : 'var(--grad)'};opacity:${d.count ? 1 : 0.25}"></div><span class="dl ${d.today ? 'today' : ''}">${esc(d.label)}</span></div>`).join('') +
+    `</div><p class="hint" style="margin:10px 0 0">Kesikli çizgi günlük hedefin; hedefe ulaşılan günler yeşil.</p></div>`;
+
+  const hard = data.cards.filter(c => c.wrongCount > 0).sort((a, b) => {
+    const ra = a.wrongCount / (a.correctCount + a.wrongCount), rb = b.wrongCount / (b.correctCount + b.wrongCount);
+    return rb - ra || b.wrongCount - a.wrongCount;
+  }).slice(0, 5);
+  h += `<div class="card"><div class="card-h"><span class="r">En çok zorlandıkların</span></div>` +
+    (hard.length ? hard.map(c => {
+      const ratio = c.wrongCount / (c.correctCount + c.wrongCount);
+      return `<div class="hard"><div class="hard-top"><b class="r">${esc(c.english)}</b><span class="muted ell">${esc(c.turkish)}</span><span class="small mono">✗${c.wrongCount} ✓${c.correctCount}</span></div><div class="hbar"><i style="width:${(ratio * 100).toFixed(0)}%"></i></div></div>`;
+    }).join('') : `<div class="muted" style="margin-top:10px">✨ Henüz yanlış yaptığın kelime yok.</div>`) + `</div>`;
+  return h + `</div>`;
+}
+
+/* ---------- Ayarlar ---------- */
+function renderSettings() {
+  const sw = k => `<label class="switch"><input type="checkbox" data-setting="${k}" ${settings[k] ? 'checked' : ''}><span></span></label>`;
+  const row = (ic, color, label, control) => `<div class="set-row">${setIcon(ic, color)}<span class="set-text">${label}</span>${control}</div>`;
+  const btnRow = (ic, color, label, action) => `<button class="set-row" data-action="${action}">${setIcon(ic, color)}<span class="set-text" style="color:var(--accent);font-weight:600">${label}</span></button>`;
+  const group = (title, rows, footer) => `<div><div class="group-label">${title}</div><div class="list icons">${rows}</div>${footer ? `<p class="hint">${footer}</p>` : ''}</div>`;
+  let h = `<h1 class="title r">Ayarlar</h1><div class="stack">`;
+  h += `<div class="card app-card"><span class="app-ic">${icon('book', 28, 2)}</span><div><div class="r" style="font-size:20px;font-weight:800">Kelime Kartları</div><div class="muted">${data.cards.length} kart · ${decks().length} deste</div></div></div>`;
+  h += group('ÇALIŞMA',
+    row('target', C.accent, 'Günlük hedef', `<div class="stepper-wrap"><b class="mono">${settings.dailyGoal}</b><div class="stepper"><button data-action="goal" data-d="-5" aria-label="Azalt">−</button><button data-action="goal" data-d="5" aria-label="Artır">+</button></div></div>`) +
+    row('speaker', '#FF2D55', 'Kelimeyi otomatik seslendir', sw('autoSpeak')) +
+    row('text', C.warning, 'Küçük yazım hatalarını kabul et', sw('typoTolerance')),
+    'Yazım toleransı açıkken “kosmak” gibi Türkçe karakter eksikleri veya tek harflik hatalar doğru sayılır, doğru yazımı da gösterilir.');
+  h += group('YEDEKLEME',
+    btnRow('download', C.success, 'Yedek al', 'export') + btnRow('upload', '#30B0C7', 'Yedekten geri yükle', 'import'),
+    'Kartların bu cihazda saklanır. Ara sıra yedek alıp “Dosyalar” uygulamasına veya iCloud Drive’a kaydet. Geri yüklerken zaten var olan kelimeler atlanır.');
+  h += group('ANA EKRAN',
+    `<div class="set-row">${setIcon('phone', '#8E8E93')}<div class="set-text">${isStandalone() ? 'Ana ekrandan açıldı ✓' : 'Ana ekrana ekle'}<div class="small">Safari’de Paylaş ${icon('share', 13)} → “Ana Ekrana Ekle”. Uygulama tam ekran açılır ve internetsiz de çalışır.</div></div></div>`);
+  h += `<input type="file" id="import-file" accept="application/json,.json" hidden>`;
+  return h + `</div>`;
+}
+async function exportBackup() {
+  const json = JSON.stringify({ app: 'kelime-kartlari', version: 1, exportedAt: new Date().toISOString(), cards: data.cards, studyLog: data.studyLog }, null, 2);
+  const name = `KelimeKartlari-Yedek-${dayKey(Date.now())}.json`;
+  try {
+    const file = new File([json], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Kelime Kartları yedeği' });
+      return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('Yedek dosyası indirildi');
+}
+async function importBackup(file) {
+  try {
+    const imported = normalizeData(JSON.parse(await file.text()));
+    let added = 0;
+    for (const c of imported.cards) {
+      if (exists(c.english)) continue;
+      if (data.cards.some(x => x.id === c.id)) c.id = uid();
+      data.cards.push(c); added++;
+    }
+    for (const k in imported.studyLog) data.studyLog[k] = Math.max(data.studyLog[k] || 0, imported.studyLog[k]);
+    save(); render();
+    toast(added ? `${added} kart geri yüklendi` : 'Yedekteki tüm kartlar zaten mevcut');
+  } catch (e) {
+    toast('Yedek okunamadı — doğru dosyayı seçtiğinden emin ol');
+  }
+}
+
+/* ---------- Alt sayfalar (sheet) ---------- */
+function openSheet(html) {
+  $('#sheet-root').innerHTML = `<div class="overlay" data-action="overlay"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  document.body.classList.add('noscroll');
+}
+function closeSheet() {
+  $('#sheet-root').innerHTML = '';
+  document.body.classList.remove('noscroll');
+  ui.sheet = null;
+}
+function openAdd() {
+  ui.sheet = { type: 'add', count: 0 };
+  openSheet(`<div class="sheet-h"><span></span><b>Yeni Kart</b><button class="link" data-action="close-sheet">Bitti</button></div>` +
+    `<div class="form"><div class="input-row"><input id="f-en" placeholder="İngilizce (ör. apple)" ${NOAUTO} enterkeyhint="next"><button class="mini-speak" data-action="speak-field" data-field="f-en" aria-label="Dinle">${icon('speaker', 18, 2.2)}</button></div>` +
+    `<input id="f-tr" placeholder="Türkçe (ör. elma)" ${NOAUTO} enterkeyhint="done"><textarea id="f-ex" rows="2" placeholder="Örnek cümle (isteğe bağlı)"></textarea></div>` +
+    `<p class="hint">Birden fazla anlam için virgülle ayır: ör. “koşmak, işletmek”. Çalışırken bunlardan herhangi biri doğru sayılır.</p>` +
+    deckPicker('f-deck', settings.lastDeck) +
+    `<button class="btn btn-primary" data-action="add-card" style="margin-top:20px">${icon('plus', 18, 2.6)} Kartı ekle</button><p class="msg" id="add-msg"></p>`);
+  const f = $('#f-en'); if (f) f.focus({ preventScroll: true });
+}
+function addCard() {
+  const en = val('f-en'), tr = val('f-tr'), ex = val('f-ex'), deck = cleanDeck(val('f-deck'));
+  const msg = $('#add-msg'); if (!msg) return;
+  msg.style.color = '';
+  if (!en || !tr) { msg.textContent = 'İngilizce ve Türkçe alanlarını doldur.'; msg.style.color = C.danger; return; }
+  if (exists(en)) { msg.textContent = `“${en}” zaten kartlarında var.`; msg.style.color = C.danger; return; }
+  data.cards.push(newCard(en, tr, ex, deck)); save();
+  settings.lastDeck = deck; saveSettings();
+  ui.sheet.count++;
+  msg.textContent = `${ui.sheet.count} kart eklendi ✓`; msg.style.color = C.success;
+  $('#f-en').value = ''; $('#f-tr').value = ''; $('#f-ex').value = '';
+  $('#f-en').focus({ preventScroll: true });
+  render();
+}
+function openBulk() {
+  ui.sheet = { type: 'bulk' };
+  openSheet(`<div class="sheet-h"><span></span><b>Toplu Ekle</b><button class="link" data-action="close-sheet">Bitti</button></div>` +
+    `<div class="group-label" style="margin-top:4px">HER SATIRA BİR KART</div>` +
+    `<div class="form"><textarea id="b-text" rows="9" placeholder="apple = elma&#10;run = koşmak, işletmek&#10;brave - cesur" ${NOAUTO}></textarea></div>` +
+    `<p class="hint">İngilizce ile Türkçeyi “=”, “ - ”, “:” veya Tab ile ayır. Not defterinden ya da Excel’den kopyalayıp yapıştırabilirsin. Zaten var olan kelimeler atlanır.</p>` +
+    deckPicker('b-deck', settings.lastDeck) +
+    `<button class="btn btn-primary" data-action="bulk-add" style="margin-top:20px">${icon('plus', 18, 2.6)} Kartları ekle</button><p class="msg" id="bulk-msg"></p>`);
+}
+function bulkAdd() {
+  const ta = $('#b-text'), msg = $('#bulk-msg'); if (!ta || !msg) return;
+  const deck = cleanDeck(val('b-deck'));
+  let added = 0, dup = 0; const invalid = [];
+  for (const raw of ta.value.split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const p = parseLine(line);
+    if (!p) { invalid.push(line); continue; }
+    if (exists(p[0])) { dup++; continue; }
+    data.cards.push(newCard(p[0], p[1], '', deck)); added++;
+  }
+  if (!added && !dup && !invalid.length) { msg.textContent = 'Önce kutuya kelimeleri yaz.'; msg.style.color = C.danger; return; }
+  if (added) { save(); settings.lastDeck = deck; saveSettings(); render(); }
+  const parts = [`${added} kart eklendi.`];
+  if (dup) parts.push(`${dup} kelime zaten vardı.`);
+  if (invalid.length) parts.push(`${invalid.length} satır okunamadı; düzeltmen için kutuda bıraktım.`);
+  msg.textContent = parts.join(' '); msg.style.color = added ? C.success : C.warning;
+  ta.value = invalid.join('\n');
+}
+function openEdit(id) {
+  const c = data.cards.find(x => x.id === id); if (!c) return;
+  ui.sheet = { type: 'edit', id };
+  openSheet(`<div class="sheet-h"><button class="link" style="font-weight:500" data-action="close-sheet">Vazgeç</button><b>Kartı Düzenle</b><button class="link" data-action="save-edit">Kaydet</button></div>` +
+    `<div class="group-label" style="margin-top:4px">İNGİLİZCE</div><div class="form"><div class="input-row"><input id="e-en" value="${esc(c.english)}" ${NOAUTO}><button class="mini-speak" data-action="speak-field" data-field="e-en" aria-label="Dinle">${icon('speaker', 18, 2.2)}</button></div></div>` +
+    `<div class="group-label">TÜRKÇE</div><div class="form"><input id="e-tr" value="${esc(c.turkish)}" ${NOAUTO}></div>` +
+    `<div class="group-label">ÖRNEK CÜMLE</div><div class="form"><textarea id="e-ex" rows="2" placeholder="ör. I eat an apple every day.">${esc(c.example)}</textarea></div>` +
+    deckPicker('e-deck', c.deck) +
+    `<div class="group-label">İLERLEME</div><div class="list">` +
+    `<div class="set-row"><span class="set-text">Seviye</span>${dots(c.level)}</div>` +
+    `<div class="set-row"><span class="set-text">Doğru / Yanlış</span><span class="muted mono">${c.correctCount} / ${c.wrongCount}</span></div>` +
+    `<div class="set-row"><span class="set-text">Sonraki tekrar</span><span class="muted">${isDue(c) ? 'Şimdi' : fmtDate(c.dueDate)}</span></div>` +
+    `<button class="set-row" data-action="reset-card"><span class="set-text" style="color:var(--accent);font-weight:600">İlerlemeyi sıfırla</span></button></div>` +
+    `<button class="btn btn-danger" data-action="delete-card" style="margin-top:22px">${icon('trash', 18, 2.2)} Kartı sil</button>`);
+}
+function saveEdit() {
+  const c = ui.sheet && data.cards.find(x => x.id === ui.sheet.id); if (!c) return closeSheet();
+  const en = val('e-en'), tr = val('e-tr');
+  if (!en || !tr) return toast('İngilizce ve Türkçe boş olamaz');
+  if (exists(en, c.id)) return toast(`“${en}” zaten kartlarında var`);
+  c.english = en; c.turkish = tr; c.example = val('e-ex'); c.deck = cleanDeck(val('e-deck'));
+  save(); closeSheet(); render(); toast('Kaydedildi');
+}
+function deleteCard() {
+  const id = ui.sheet && ui.sheet.id; if (!id) return;
+  data.cards = data.cards.filter(x => x.id !== id);
+  save(); closeSheet(); render(); toast('Kart silindi');
+}
+function resetCard() {
+  const c = ui.sheet && data.cards.find(x => x.id === ui.sheet.id); if (!c) return;
+  c.correctCount = 0; c.wrongCount = 0; c.level = 0; c.dueDate = Date.now();
+  save(); closeSheet(); render(); toast('İlerleme sıfırlandı');
+}
+// Tehlikeli işlemler için ikinci dokunuşla onay
+function confirmTap(el, fn) {
+  if (el.dataset.armed) return fn();
+  el.dataset.armed = '1'; const orig = el.innerHTML;
+  el.innerHTML = `<span class="set-text" style="text-align:center;font-weight:700;color:var(--danger)">Emin misin? Tekrar dokun</span>`;
+  setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.innerHTML = orig; } }, 3000);
+}
+
+/* ---------- Olaylar ---------- */
+const actions = {
+  tab: el => { ui.tab = el.dataset.tab; closeSheet(); render(); window.scrollTo(0, 0); },
+  'open-add': openAdd, 'open-bulk': openBulk, 'open-edit': el => openEdit(el.dataset.id),
+  'close-sheet': closeSheet, overlay: (el, e) => { if (e.target === el) closeSheet(); },
+  'add-card': addCard, 'bulk-add': bulkAdd, 'save-edit': saveEdit,
+  'delete-card': el => confirmTap(el, deleteCard), 'reset-card': el => confirmTap(el, resetCard),
+  'pick-deck': el => {
+    const inp = document.getElementById(el.dataset.target); if (inp) inp.value = el.dataset.deck;
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === el));
+  },
+  speak: el => speak(el.dataset.text), 'speak-field': el => speak(val(el.dataset.field)),
+  'deck-filter': el => { ui.deckFilter = el.dataset.deck; render(); },
+  set: el => { settings[el.dataset.key] = el.dataset.v; saveSettings(); render(); },
+  start: el => startQuiz(el.dataset.all ? cardsIn(selectedDeck() || null) : pool()),
+  check: () => check(false), 'dont-know': () => check(true), next: () => next(),
+  'quiz-exit': () => { ui.quiz = null; render(); window.scrollTo(0, 0); },
+  'retry-wrong': () => startQuiz(ui.quiz ? ui.quiz.wrong : []),
+  goal: el => { settings.dailyGoal = Math.min(200, Math.max(5, settings.dailyGoal + Number(el.dataset.d))); saveSettings(); render(); },
+  export: () => exportBackup(), import: () => { const f = $('#import-file'); if (f) f.click(); },
+  'dismiss-hint': () => { writeJSON(KEY_HINT, true); render(); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const fn = actions[el.dataset.action];
+  if (fn) fn(el, e);
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'search') { ui.search = t.value; const l = $('#card-list'); if (l) l.innerHTML = renderCardList(); }
+  else if (t.id === 'answer' && ui.quiz && !ui.quiz.result) { ui.quiz.answer = t.value; const b = $('#check-btn'); if (b) b.disabled = !t.value.trim(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.setting) {
+    settings[t.dataset.setting] = t.type === 'checkbox' ? t.checked : t.value;
+    saveSettings();
+    if (t.dataset.setting === 'quizDeck') render();
+  } else if (t.id === 'import-file' && t.files && t.files[0]) {
+    importBackup(t.files[0]).finally(() => { t.value = ''; });
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ui.sheet) return closeSheet();
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const t = e.target;
+  if (t.id === 'answer') {
+    e.preventDefault();
+    if (!ui.quiz) return;
+    if (ui.quiz.result) next(); else if (ui.quiz.answer.trim()) check(false);
+    return;
+  }
+  if (t.id === 'f-en') { e.preventDefault(); const n = $('#f-tr'); if (n) n.focus(); return; }
+  if (t.id === 'f-tr') { e.preventDefault(); addCard(); return; }
+  if (t.id === 'e-en' || t.id === 'e-tr') { e.preventDefault(); saveEdit(); return; }
+  if (t.id === 'search') { t.blur(); return; }
+  if (!t.closest('input,textarea,select,button') && !ui.sheet && ui.tab === 'study' && ui.quiz && ui.quiz.result) { e.preventDefault(); next(); }
+});
+
+/* ---------- Başlat ---------- */
+function render() {
+  const v = $('#view');
+  v.innerHTML = ui.tab === 'cards' ? renderCards() : ui.tab === 'study' ? renderStudy() : ui.tab === 'stats' ? renderStats() : renderSettings();
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === ui.tab));
+}
+document.querySelectorAll('[data-icon]').forEach(s => { s.outerHTML = icon(s.dataset.icon, 26, 2); });
+render();
+
+// Tarayıcının verileri silmemesini iste ve offline çalışma için service worker'ı kaydet
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !inIframe()) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
